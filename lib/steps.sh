@@ -81,7 +81,7 @@ install_mise() {
 
 install_fonts() {
   local IFS=,
-  TERM=xterm-256color getnf -i "${GETNF_FONTS[*]}"
+  TERM=xterm-256color getnf -i "${GETNF_FONTS[*]}" || return $?
   fc-cache -f
 }
 

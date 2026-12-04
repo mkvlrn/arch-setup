@@ -10,14 +10,15 @@ PACMAN_INSTALL=(base-devel git openssh reflector stow)
 PACMAN_UNINSTALL=(vim)
 
 YAY_PACKAGES=(
-  age ark bruno-bin docker docker-buildx docker-compose dolphin ferdium-bin
-  fuse3 fish getnf ghostty kate kcalc less okular pacman-contrib
+  age ark docker docker-buildx docker-compose dolphin ferdium-bin
+  fuse3 fish ghostty kate kcalc less okular pacman-contrib
   power-profiles-daemon unzip wl-clipboard xdg-user-dirs yaak-bin zed
   zen-browser-bin
 )
 
 MISE_TOOLS=(
-  aws-cli bun devcontainer-cli eza fastfetch github-cli github:o2sh/onefetch
+  aws-cli bun devcontainer-cli eza fastfetch github-cli github:getnf/getnf
+  github:o2sh/onefetch
   go go:github.com/go-delve/delve/cmd/dlv go:github.com/josharian/impl
   go:golang.org/x/tools/gopls jq lazydocker node npm:npm-check-updates
   oh-my-posh rclone shellcheck shfmt usage yq

@@ -119,7 +119,8 @@ verify_rclone_proton() {
 
 verify_fonts() {
   local installed font failures=0
-  if ! installed=$(getnf -l); then
+  local mise_path="$HOME/.local/bin/mise"
+  if ! installed=$("$mise_path" exec github:getnf/getnf@latest -- getnf -l); then
     printf 'Could not list installed Nerd Fonts\n' >&2
     return 1
   fi

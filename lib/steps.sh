@@ -80,8 +80,9 @@ install_mise() {
 }
 
 install_fonts() {
+  local mise_path="$HOME/.local/bin/mise"
   local IFS=,
-  TERM=xterm-256color getnf -i "${GETNF_FONTS[*]}" || return $?
+  TERM=xterm-256color "$mise_path" exec github:getnf/getnf@latest -- getnf -i "${GETNF_FONTS[*]}" || return $?
   fc-cache -f
 }
 

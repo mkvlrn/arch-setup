@@ -95,4 +95,3 @@ step 'Rework XDG user directories' configure_xdg_dirs
 step 'Stow user files' stow_package user
 step 'Configure rclone Proton Drive' configure_rclone_proton
 step 'Configure user settings' configure_user
-printf 'Done.\n'

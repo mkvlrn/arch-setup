@@ -20,7 +20,6 @@ clone_stow_repo() {
   cp -- "$source_key" "$key_file"
   chmod 600 "$key_file"
 
-  printf 'Unlock the arch-stow SSH key when prompted.\n'
   # The child shell receives paths as positional parameters, not interpolated code.
   # shellcheck disable=SC2016
   ssh-agent bash -c '

@@ -7,7 +7,7 @@ verify_check() {
   shift
   CHECK_INDEX=$((CHECK_INDEX + 1))
   printf '[%d/13] %s\n' "$CHECK_INDEX" "$name"
-  if ! "$@"; then
+  if ! run_quiet "$@"; then
     CHECK_FAILURES=$((CHECK_FAILURES + 1))
   fi
 }
@@ -32,5 +32,5 @@ verify_all() {
     printf 'Verification failed (%d checks).\n' "$CHECK_FAILURES" >&2
     return 1
   fi
-  printf 'Verification passed.\n'
+
 }

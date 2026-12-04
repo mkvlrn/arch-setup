@@ -31,13 +31,40 @@ vm_step() {
   printf '\n🖥️  %s\n' "$1"
 }
 
+# Hide command output on success while preserving diagnostics on failure.
+run_vm_quiet() {
+  output_file=$(mktemp)
+  status=0
+  ssh_vm "$@" >"$output_file" 2>&1 || status=$?
+  if [ "$status" -ne 0 ]; then
+    cat "$output_file" >&2
+  fi
+  rm -f "$output_file"
+  return "$status"
+}
+
+# Setup and verification also print bracketed progress lines. Keep only those
+# on success, and emit the full captured output if the remote command fails.
+run_vm_steps() {
+  output_file=$(mktemp)
+  status=0
+  ssh_vm "$@" >"$output_file" 2>&1 || status=$?
+  if [ "$status" -eq 0 ]; then
+    sed -n '/^\[[0-9][0-9]*\/[0-9][0-9]*\] /p' "$output_file"
+  else
+    cat "$output_file" >&2
+  fi
+  rm -f "$output_file"
+  return "$status"
+}
+
 # TOTP validation depends on accurate guest time. Enable time sync and wait
 # until the guest reports that it has synchronized before authenticating.
 vm_step "Synchronizing VM clock"
 # The quoted body runs on the VM and intentionally expands there.
 # shellcheck disable=SC2016
-ssh_vm '
-  printf "%s\n" arch | sudo -S timedatectl set-ntp true
+run_vm_quiet '
+  printf "%s\n" arch | sudo -S -p "" timedatectl set-ntp true
   for _ in $(seq 1 30); do
     if [ "$(timedatectl show -p NTPSynchronized --value)" = yes ]; then
       exit 0
@@ -52,7 +79,7 @@ ssh_vm '
 # installing it before cloning the checked-out commit bundle.
 vm_step "Installing Git in VM"
 # shellcheck disable=SC2016
-ssh_vm 'printf "%s\n" arch | sudo -S pacman -Syu --noconfirm --needed git'
+run_vm_quiet 'printf "%s\n" arch | sudo -S -p "" pacman -Syu --noconfirm --needed git'
 
 # Transfer the checked-out commit as a Git bundle so the VM gets a valid
 # checkout even when the Actions checkout is shallow or detached.
@@ -62,7 +89,7 @@ scp_vm /tmp/arch-setup.bundle arch@127.0.0.1:/tmp/arch-setup.bundle
 
 vm_step "Cloning candidate repository in VM"
 # shellcheck disable=SC2016
-ssh_vm '
+run_vm_quiet '
   mkdir -p "$HOME/repos"
   git clone /tmp/arch-setup.bundle "$HOME/repos/arch-setup"
   rm /tmp/arch-setup.bundle
@@ -83,8 +110,8 @@ tar -C arch-stow -cf - . |
 # MISE_GITHUB_TOKEN belongs to the runner environment, so explicitly forward it
 # to the installer process inside the VM.
 vm_step "Running arch-setup"
-ssh_vm \
-  "printf '%s\n' arch | sudo -S -v &&
+run_vm_steps \
+  "printf '%s\n' arch | sudo -S -p '' -v &&
    MISE_GITHUB_TOKEN='$mise_github_token' \
    MISE_ALWAYS_KEEP_DOWNLOAD=1 \
    CI=true \
@@ -95,5 +122,5 @@ ssh_vm \
 vm_step "Verifying machine state"
 # This command is evaluated by the remote shell.
 # shellcheck disable=SC2016
-ssh_vm \
+run_vm_steps \
   'CI=true "$HOME/repos/arch-setup/setup.sh" --verify'

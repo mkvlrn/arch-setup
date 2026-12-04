@@ -43,18 +43,34 @@ run_vm_quiet() {
   return "$status"
 }
 
-# Setup and verification also print bracketed progress lines. Keep only those
-# on success, and emit the full captured output if the remote command fails.
+# Stream bracketed setup progress immediately and buffer other output in case
+# the remote command fails.
 run_vm_steps() {
-  output_file=$(mktemp)
+  output_dir=$(mktemp -d)
+  output_pipe="$output_dir/output"
+  error_file="$output_dir/errors"
+  mkfifo "$output_pipe"
+
+  ssh_vm "$@" >"$output_pipe" 2>&1 &
+  ssh_pid=$!
+  awk -v error_file="$error_file" '
+    /^\[[0-9][0-9]*\/[0-9][0-9]*\] / {
+      print
+      fflush()
+      next
+    }
+    {
+      print >> error_file
+      fflush(error_file)
+    }
+  ' "$output_pipe"
+
   status=0
-  ssh_vm "$@" >"$output_file" 2>&1 || status=$?
-  if [ "$status" -eq 0 ]; then
-    sed -n '/^\[[0-9][0-9]*\/[0-9][0-9]*\] /p' "$output_file"
-  else
-    cat "$output_file" >&2
+  wait "$ssh_pid" || status=$?
+  if [ "$status" -ne 0 ] && [ -s "$error_file" ]; then
+    cat "$error_file" >&2
   fi
-  rm -f "$output_file"
+  rm -rf "$output_dir"
   return "$status"
 }
 

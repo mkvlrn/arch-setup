@@ -48,19 +48,20 @@ ssh_vm '
   exit 1
 '
 
-# Copy the exact repository contents checked out for this PR, including Git
-# metadata required by the user Stow step.
-vm_step "Copying candidate repository to VM"
+# Transfer the checked-out commit as a Git bundle so the VM gets a valid
+# checkout even when the Actions checkout is shallow or detached.
+vm_step "Bundling candidate repository for VM"
+git bundle create /tmp/arch-setup.bundle HEAD
+scp_vm /tmp/arch-setup.bundle arch@127.0.0.1:/tmp/arch-setup.bundle
+
+vm_step "Cloning candidate repository in VM"
 # shellcheck disable=SC2016
-{
-  printf '%s\0' .git
-  git ls-files -z
-} |
-  tar --null --files-from=- -cf - |
-  ssh_vm '
-    mkdir -p "$HOME/repos/arch-setup"
-    tar -C "$HOME/repos/arch-setup" -xf -
-  '
+ssh_vm '
+  mkdir -p "$HOME/repos"
+  git clone /tmp/arch-setup.bundle "$HOME/repos/arch-setup"
+  rm /tmp/arch-setup.bundle
+  git -C "$HOME/repos/arch-setup" rev-parse --verify HEAD
+'
 
 # Copy the private stow repository, including Git metadata used to restore
 # adopted files and verify the stow source paths.

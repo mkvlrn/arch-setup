@@ -48,6 +48,12 @@ ssh_vm '
   exit 1
 '
 
+# The minimal Arch image does not include Git. Match the curl bootstrap by
+# installing it before cloning the checked-out commit bundle.
+vm_step "Installing Git in VM"
+# shellcheck disable=SC2016
+ssh_vm 'printf "%s\n" arch | sudo -S pacman -Syu --noconfirm --needed git'
+
 # Transfer the checked-out commit as a Git bundle so the VM gets a valid
 # checkout even when the Actions checkout is shallow or detached.
 vm_step "Bundling candidate repository for VM"

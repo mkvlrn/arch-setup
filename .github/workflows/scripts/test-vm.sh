@@ -34,6 +34,8 @@ vm_step() {
 # TOTP validation depends on accurate guest time. Enable time sync and wait
 # until the guest reports that it has synchronized before authenticating.
 vm_step "Synchronizing VM clock"
+# The quoted body runs on the VM and intentionally expands there.
+# shellcheck disable=SC2016
 ssh_vm '
   printf "%s\n" arch | sudo -S timedatectl set-ntp true
   for _ in $(seq 1 30); do
@@ -45,12 +47,6 @@ ssh_vm '
   timedatectl status
   exit 1
 '
-
-# Copy the exact executable produced by the check-build job.
-vm_step "Copying installer to VM"
-scp_vm \
-  ./bin/arch-setup \
-  arch@127.0.0.1:/tmp/arch-setup
 
 # Copy the exact repository contents checked out for this PR, including Git
 # metadata required by the user Stow step.
@@ -69,6 +65,8 @@ vm_step "Copying candidate repository to VM"
 # Copy the private stow repository, including Git metadata used to restore
 # adopted files and verify the stow source paths.
 vm_step "Copying private stow repository to VM"
+# The quoted body runs on the VM and intentionally expands there.
+# shellcheck disable=SC2016
 tar -C arch-stow -cf - . |
   ssh_vm '
     mkdir -p "$HOME/repos/arch-stow"
@@ -79,15 +77,16 @@ tar -C arch-stow -cf - . |
 # to the installer process inside the VM.
 vm_step "Running arch-setup"
 ssh_vm \
-  "chmod +x /tmp/arch-setup &&
-   printf '%s\n' arch | sudo -S -v &&
+  "printf '%s\n' arch | sudo -S -v &&
    MISE_GITHUB_TOKEN='$mise_github_token' \
    MISE_ALWAYS_KEEP_DOWNLOAD=1 \
    CI=true \
-   /tmp/arch-setup"
+   \"\$HOME/repos/arch-setup/setup.sh\""
 
 # Run verification in a new login session so changes such as supplementary
 # group membership are visible.
 vm_step "Verifying machine state"
+# This command is evaluated by the remote shell.
+# shellcheck disable=SC2016
 ssh_vm \
-  'CI=true /tmp/arch-setup --verify'
+  'CI=true "$HOME/repos/arch-setup/setup.sh" --verify'

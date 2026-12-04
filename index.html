@@ -1,14 +1,31 @@
 #!/bin/sh
 
+# Stable curl bootstrap: clone the setup repo and run its current main branch.
 set -eu
 
-tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT HUP INT TERM
+repo_url='https://github.com/mkvlrn/arch-setup'
+repo_dir="$HOME/repos/arch-setup"
 
-curl -fsSL \
-  https://github.com/mkvlrn/arch-setup/releases/latest/download/arch-setup \
-  -o "$tmp/arch-setup"
+if ! command -v git >/dev/null 2>&1; then
+  if [ "$(id -u)" -eq 0 ]; then
+    pacman -Syu --noconfirm --needed git
+  elif command -v sudo >/dev/null 2>&1; then
+    sudo pacman -Syu --noconfirm --needed git
+  else
+    printf 'git is required to bootstrap arch-setup (and sudo is unavailable).\n' >&2
+    exit 1
+  fi
+fi
 
-chmod +x "$tmp/arch-setup"
+mkdir -p "$HOME/repos"
+if [ -d "$repo_dir/.git" ]; then
+  git -C "$repo_dir" remote set-url origin "$repo_url"
+  git -C "$repo_dir" pull --ff-only origin main
+elif [ -e "$repo_dir" ]; then
+  printf 'Refusing to overwrite non-Git directory: %s\n' "$repo_dir" >&2
+  exit 1
+else
+  git clone --branch main "$repo_url" "$repo_dir"
+fi
 
-"$tmp/arch-setup"
+exec "$repo_dir/setup.sh" "$@"

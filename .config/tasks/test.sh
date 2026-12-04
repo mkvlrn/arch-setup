@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-#MISE description="Run Go tests with coverage"
+#MISE description="Check Bash syntax"
 
 set -euo pipefail
 
-mise exec -- go test ./... -cover "$@"
+sh -n index.html
+for script in setup.sh config.sh lib/*.sh .config/tasks/*.sh .github/workflows/scripts/*.sh; do
+  bash -n "$script"
+done

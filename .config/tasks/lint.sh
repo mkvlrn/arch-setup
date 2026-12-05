@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-#MISE description="Run the Go linter"
+#MISE description="Run ShellCheck"
 
 set -euo pipefail
 
-mise exec -- golangci-lint run ./... "$@"
+mise exec -- shellcheck index.html setup.sh config.sh lib/*.sh .config/tasks/*.sh .github/workflows/scripts/*.sh "$@"

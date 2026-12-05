@@ -47,5 +47,6 @@ for branch in "${renovate_branches[@]}"; do
 done
 
 echo
-echo "Updating Go dependency files..."
-mise run lockfile-maintenance
+echo "Updating mise lockfiles..."
+mise install
+mise prune -y

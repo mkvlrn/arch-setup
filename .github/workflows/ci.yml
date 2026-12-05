@@ -13,29 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check-build:
+  arch-test:
     env:
       MISE_GITHUB_TOKEN: ${{ secrets.MISE_GITHUB_TOKEN }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
-
-      - name: check and build
-        run: ./.github/workflows/scripts/check-build.sh
-
-      - name: upload executable
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: arch-setup
-          path: ./bin/arch-setup
-          if-no-files-found: error
-
-  arch-test:
-    needs: check-build
-    env:
-      MISE_GITHUB_TOKEN: ${{ github.token }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -49,40 +29,19 @@ jobs:
           path: arch-stow
           persist-credentials: false
 
-      - name: download executable
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: arch-setup
-          path: ./bin
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5
+
+      - name: lint and syntax check
+        run: |
+          mise lint
+          mise test
 
       - name: prepare arch VM
         run: ./.github/workflows/scripts/prepare-vm.sh
 
-      - name: test executable
+      - name: run setup from checked-out repo
         run: ./.github/workflows/scripts/test-vm.sh
 
       - name: stop arch VM
         if: always()
         run: ./.github/workflows/scripts/stop-vm.sh
-
-  release:
-    if: github.event_name == 'push'
-    needs:
-      - check-build
-      - arch-test
-    permissions:
-      contents: write
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-
-      - name: download executable
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: arch-setup
-          path: ./bin
-
-      - name: release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ./.github/workflows/scripts/release.sh

@@ -16,26 +16,6 @@ YAY_PACKAGES=(
   zen-browser-bin
 )
 
-MISE_TOOLS=(
-  aws-cli bun devcontainer-cli eza fastfetch github-cli github:getnf/getnf
-  github:o2sh/onefetch
-  go go:github.com/go-delve/delve/cmd/dlv go:github.com/josharian/impl
-  go:golang.org/x/tools/gopls jq lazydocker node npm:npm-check-updates
-  oh-my-posh rclone shellcheck shfmt usage yq
-)
-
-MISE_SETTINGS=(
-  color_theme catppuccin
-  disable_backends '["asdf"]'
-  fetch_remote_versions_cache 1h
-  go.set_gobin false
-  go.set_goroot false
-  minimum_release_age 1d
-  not_found_auto_install false
-  trusted_config_paths '["~/repos", "~/work"]'
-  use_versions_host false
-)
-
 YAY_MIRRORLIST_PATH='/etc/pacman.d/mirrorlist'
 YAY_MIRRORLIST_CHECK='# With:       reflector --latest 20 --protocol https --sort rate --save /etc/pacman.d/mirrorlist'
 

@@ -89,9 +89,9 @@ step 'Stow system files' stow_package system
 step 'Stow secrets files' stow_package secrets
 step 'Install yay and update mirrors' install_yay
 step 'Install configured packages with yay' install_yay_packages
-step 'Install mise and managed tools' install_mise
-step 'Install configured fonts' install_fonts
 step 'Rework XDG user directories' configure_xdg_dirs
 step 'Stow user files' stow_package user
+step 'Install mise and managed tools' install_mise
+step 'Install configured fonts' install_fonts
 step 'Configure rclone Proton Drive' configure_rclone_proton
 step 'Configure user settings' configure_user

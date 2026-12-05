@@ -61,13 +61,8 @@ install_yay_packages() {
 install_mise() {
   local mise_path="$HOME/.local/bin/mise"
   local environment_file="$HOME/.config/environment.d/10-secrets.conf"
-  local index
 
   curl https://mise.run | MISE_INSTALL_PATH="$mise_path" sh
-
-  for ((index = 0; index < ${#MISE_SETTINGS[@]}; index += 2)); do
-    "$mise_path" settings set "${MISE_SETTINGS[index]}" "${MISE_SETTINGS[index + 1]}"
-  done
 
   if [[ -f "$environment_file" ]]; then
     set -a
@@ -76,13 +71,13 @@ install_mise() {
     source "$environment_file"
     set +a
   fi
-  GOPATH="$HOME/.go" "$mise_path" install "${MISE_TOOLS[@]}"
+  GOPATH="$HOME/.go" "$mise_path" install
 }
 
 install_fonts() {
   local mise_path="$HOME/.local/bin/mise"
   local IFS=,
-  TERM=xterm-256color "$mise_path" exec github:getnf/getnf@latest -- getnf -i "${GETNF_FONTS[*]}" || return $?
+  TERM=xterm-256color "$mise_path" exec -- getnf -i "${GETNF_FONTS[*]}" || return $?
   fc-cache -f
 }
 

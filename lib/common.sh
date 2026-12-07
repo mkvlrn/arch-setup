@@ -17,7 +17,7 @@ step() {
   local name=$1
   shift
   STEP_INDEX=$((STEP_INDEX + 1))
-  printf '[%d/15] %s\n' "$STEP_INDEX" "$name"
+  printf '[%d/14] %s\n' "$STEP_INDEX" "$name"
   if ! run_quiet "$@"; then
     printf 'Failed: %s\n' "$name" >&2
     return 1

@@ -6,7 +6,7 @@ verify_check() {
   local name=$1
   shift
   CHECK_INDEX=$((CHECK_INDEX + 1))
-  printf '[%d/13] %s\n' "$CHECK_INDEX" "$name"
+  printf '[%d/12] %s\n' "$CHECK_INDEX" "$name"
   if ! run_quiet "$@"; then
     CHECK_FAILURES=$((CHECK_FAILURES + 1))
   fi
@@ -25,7 +25,6 @@ verify_all() {
   verify_check 'Verify stowed user files' verify_stow_tree user
   verify_check 'Verify mise and its managed tools' verify_mise
   verify_check 'Verify rclone Proton Drive configuration' verify_rclone_proton
-  verify_check 'Verify installed Nerd Fonts' verify_fonts
   verify_check 'Verify miscellaneous user settings' verify_user
 
   if ((CHECK_FAILURES)); then

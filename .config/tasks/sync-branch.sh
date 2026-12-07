@@ -5,4 +5,3 @@ set -euo pipefail
 
 mise install
 mise prune -y
-mise exec -- go mod tidy

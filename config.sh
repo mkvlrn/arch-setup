@@ -12,7 +12,8 @@ PACMAN_UNINSTALL=(vim)
 YAY_PACKAGES=(
   age ark docker docker-buildx docker-compose dolphin ferdium-bin
   fuse3 fish ghostty kate kcalc less okular pacman-contrib
-  power-profiles-daemon unzip wl-clipboard xdg-user-dirs yaak-bin zed
+  power-profiles-daemon ttf-hack-nerd ttf-iosevkaterm-nerd ttf-noto-nerd
+  ttf-zed-mono-nerd unzip wl-clipboard xdg-user-dirs yaak-bin zed
   zen-browser-bin
 )
 
@@ -21,4 +22,3 @@ YAY_MIRRORLIST_CHECK='# With:       reflector --latest 20 --protocol https --sor
 
 XDG_MKDIR=(documents downloads media proton repos work)
 XDG_RMRF=(Desktop Documents Downloads Music Pictures Projects Public Templates Videos)
-GETNF_FONTS=(Hack IosevkaTerm Noto ZedMono)

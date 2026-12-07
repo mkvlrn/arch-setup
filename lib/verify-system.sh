@@ -116,19 +116,3 @@ verify_rclone_proton() {
   "$HOME/.local/bin/mise" exec -- rclone config show proton |
     grep -q '^type[[:space:]]*=[[:space:]]*protondrive$'
 }
-
-verify_fonts() {
-  local installed font failures=0
-  local mise_path="$HOME/.local/bin/mise"
-  if ! installed=$("$mise_path" exec -- getnf -l); then
-    printf 'Could not list installed Nerd Fonts\n' >&2
-    return 1
-  fi
-  for font in "${GETNF_FONTS[@]}"; do
-    if [[ ! " $installed " =~ (^|[[:space:]])$font([[:space:]]|$) ]]; then
-      printf 'Nerd Font is not installed: %s\n' "$font" >&2
-      failures=1
-    fi
-  done
-  return "$failures"
-}

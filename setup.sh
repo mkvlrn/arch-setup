@@ -92,6 +92,5 @@ step 'Install configured packages with yay' install_yay_packages
 step 'Rework XDG user directories' configure_xdg_dirs
 step 'Stow user files' stow_package user
 step 'Install mise and managed tools' install_mise
-step 'Install configured fonts' install_fonts
 step 'Configure rclone Proton Drive' configure_rclone_proton
 step 'Configure user settings' configure_user

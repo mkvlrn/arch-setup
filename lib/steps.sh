@@ -74,13 +74,6 @@ install_mise() {
   GOPATH="$HOME/.go" "$mise_path" install
 }
 
-install_fonts() {
-  local mise_path="$HOME/.local/bin/mise"
-  local IFS=,
-  TERM=xterm-256color "$mise_path" exec -- getnf -i "${GETNF_FONTS[*]}" || echo "Font installation failed; skipping."
-  fc-cache -f
-}
-
 configure_xdg_dirs() {
   local -a create_paths=() remove_paths=()
   local directory
@@ -94,6 +87,19 @@ configure_xdg_dirs() {
   xdg-user-dirs-update
   mkdir -p -- "${create_paths[@]}"
   rm -rf -- "${remove_paths[@]}"
+}
+
+secure_ssh_permissions() {
+  local ssh_dir="$HOME/.ssh" ssh_file
+  [[ -d "$ssh_dir" ]] || return 0
+
+  chmod 700 -- "$ssh_dir" || return $?
+  find "$ssh_dir" -type f -exec chmod 600 -- {} + || return $?
+  while IFS= read -r -d '' ssh_file; do
+    if [[ -f "$ssh_file" ]]; then
+      chmod 600 -- "$ssh_file" || return $?
+    fi
+  done < <(find "$ssh_dir" -type l -print0)
 }
 
 configure_user() {
@@ -114,6 +120,8 @@ configure_user() {
   "$mise_path" completion fish >"$completions/mise.fish"
   "$mise_path" exec -- gh completion -s fish >"$completions/gh.fish"
 
+  # Stow symlinks inherit permissive checkout modes; secure them before ssh-add.
+  secure_ssh_permissions
   if [[ -n "${SSH_AUTH_SOCK:-}" ]]; then
     ssh-add -q "$HOME/.ssh/dev" </dev/null
     ssh-add -q "$HOME/.ssh/cb" </dev/null
